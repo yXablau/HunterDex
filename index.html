@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="HunterDex - Pokédex de pelagens de theHunter: Call of the Wild.">
+    <title>HunterDex · Pelagens de Call of the Wild</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script defer src="script.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</head>
+<body>
+<main x-data="dex()" x-cloak>
+    <h1>HunterDex</h1>
+    <p class="sub">Marque as pelagens raras que você já abateu e os troféus diamante de cada animal. Tudo fica salvo neste navegador.</p>
+
+    <!-- Reservas -->
+    <div class="reserves">
+        <template x-for="r in reserves" :key="r.id">
+            <button class="res" :class="{ on: r.id === rid }" :disabled="!r.animals" @click="rid = r.id" x-text="r.animals ? r.name : r.name + ' (em breve)'"></button>
+        </template>
+    </div>
+
+    <!-- Estatísticas -->
+    <div class="stats">
+        <div class="stat">
+            <b x-text="furDone + ' / ' + furTotal"></b>
+            pelagens raras
+            <div class="bar"><i :style="'width:' + pct(furDone, furTotal) + '%'"></i></div>
+        </div>
+        <div class="stat">
+            <b x-text="diaDone + ' / ' + animals.length"></b>
+            diamantes 💎
+            <div class="bar d"><i :style="'width:' + pct(diaDone, animals.length) + '%'"></i></div>
+        </div>
+    </div>
+
+    <!-- Ferramentas -->
+    <div class="tools">
+        <input type="search" placeholder="Buscar animal…" x-model="q" aria-label="Buscar animal">
+        <label><input type="checkbox" x-model="showCommon"> Mostrar pelagens comuns</label>
+        <label><input type="checkbox" x-model="onlyMissing"> Só o que falta</label>
+        <button class="btn" @click="clear()">
+            <span x-text="sure ? 'Confirmar: apagar progresso' : 'Limpar progresso'"></span>
+        </button>
+        <button class="btn" @click="exportar()">Exportar backup</button>
+        <label class="btn">Importar backup
+            <input type="file" accept=".json,application/json" hidden @change="importar($event)">
+        </label>
+        <span class="msg" role="status" x-text="msg"></span>
+    </div>
+
+    <!-- Animais -->
+    <div class="grid">
+        <template x-for="a in visible" :key="a.n">
+            <article class="card" :class="{ dia: isDia(a) }">
+                <div class="hd">
+                    <span class="em" x-text="a.e"></span>
+                    <div>
+                        <h2 x-text="tn(a)"></h2>
+                        <small x-text="count(a)"></small>
+                    </div>
+                    <button class="dm" :class="{ on: isDia(a) }" @click="toggleDia(a)" :aria-pressed="isDia(a)">💎 Diamante</button>
+                </div>
+
+                <!-- Pelagens -->
+                <div class="chips">
+                    <template x-for="f in furs(a)" :key="f.n">
+                        <button class="chip" :class="{ on: $data.has(a, f) }" @click="toggle(a, f)" :aria-pressed="has(a, f)">
+                            <span x-text="fn(f)"></span>
+                            <em x-show="f.t" x-text="tag(f.t)"></em>
+                        </button>
+                    </template>
+                </div>
+            </article>
+        </template>
+    </div>
+
+    <p class="empty" x-show="!visible.length">Nenhum animal encontrado com esses filtros.</p>
+</main>
+</body>
+</html>
